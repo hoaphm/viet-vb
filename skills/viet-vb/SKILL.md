@@ -1,13 +1,6 @@
 ---
 name: viet-vb
 description: "Use for drafting, template-matching, or tracked review of Vietnamese administrative documents, including Decree 30 DOCX."
-x-omp-provenance:
-  generator: manage_skill
-  updated: 2026-12-15T09:10:00.000Z
-  sessions:
-    - 01a23ae9-5362-73d9-801c-b6f836170042
-  projects:
-    - /Users/hoaphm/Downloads/vb_trkh_khph_coc
 ---
 
 # Soạn văn bản hành chính tiếng Việt
