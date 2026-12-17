@@ -121,7 +121,7 @@ def write_docx(pages, path):
     print(f"đã ghi {path}", file=sys.stderr)
 
 
-def main():
+def build_parser():
     ap = argparse.ArgumentParser()
     ap.add_argument("input")
     ap.add_argument("--dpi", type=int, default=None,
@@ -129,8 +129,12 @@ def main():
     ap.add_argument("--out", help="ghi JSON thay vì in stdout")
     ap.add_argument("--docx", help="xuất .docx (dùng officecli)")
     ap.add_argument("--fast", action="store_true",
-                    help="ưu tiên tốc độ: detector small, 200 dpi (CER ~14% so với 13%)")
-    args = ap.parse_args()
+                    help="ưu tiên tốc độ: detector small, 200 dpi (CER ~14%% so với 13%%)")
+    return ap
+
+
+def main():
+    args = build_parser().parse_args()
     if args.dpi is None:
         args.dpi = 200 if args.fast else 300
 
@@ -209,6 +213,9 @@ def selftest():
     two = [L("a) Chi phí:", 100, 10, 400, 40), L("58.605.816.547 đồng;", 1500, 10, 2200, 40)]
     joined = group_rows(two)
     assert len(joined) == 1 and "58.605.816.547" in joined[0]["text"], joined
+
+    help_text = build_parser().format_help()
+    assert "--fast" in help_text and "14% so với 13%" in help_text, help_text
     print("selftest ok")
 
 

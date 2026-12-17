@@ -7,11 +7,11 @@ Xử lý PDF scan/ảnh khi soạn văn bản. **Ưu tiên tốc độ**, chấp
 1. **Kiểm lớp text trước.** `pdftotext -f 1 -l 2 "file.pdf" -` ra chữ đọc được thì dùng `read`, không cần OCR.
 2. **Chạy OCR:**
    ```bash
-   ~/.ocr-vi/venv/bin/python <skill>/scripts/ocr_vi.py "file.pdf" --fast --out out.json
+   ~/.ocr-vi/venv/bin/python ~/.omp/plugins/node_modules/viet-vb/skills/viet-vb/scripts/ocr_vi.py "file.pdf" --fast --out out.json
    ```
-   Mặc định ưu tiên tốc độ: detector `PP-OCRv6_small_det`, 200 dpi, nhận dạng theo lô, phóng 2x. Bỏ `--fast` khi cần chính xác hơn (300 dpi + detector medium).
+   (Nếu cài thủ công vào `~/.omp/agent/skills/viet-vb`, thay đường dẫn script tương ứng.) Trong quy trình skill, ưu tiên tốc độ bằng `--fast`: detector `PP-OCRv6_small_det`, `200` dpi, nhận dạng theo lô trên `mps` (Apple Silicon) hoặc `cpu`, phóng `OCR_SCALE=2`. Khi bỏ `--fast`, script mặc định dùng `PP-OCRv6_medium_det` và `300` dpi (có thể chỉnh riêng bằng `--dpi N`).
 3. **Xác minh đúng 4 trường, không hơn:** số văn bản; ngày ban hành; các số/ngày hợp đồng trong `Căn cứ`; mã đơn vị (`PMUMT-ĐHDA3`). Render **một** ảnh 400 dpi cho mỗi trang (`pdftoppm -r 400 -f N -l N`), crop cả 4 vùng trên cùng ảnh đó, đọc bằng `read` — tối đa 2 lượt đọc. Trường nào vẫn nhoè thì ghi "chưa xác định" trong bảng dữ kiện, không đọc tiếp và không suy từ văn bản khác.
-4. **Chỉ xuất DOCX khi người dùng yêu cầu** (`--docx`). Với văn bản hành chính thật, dựng lại theo mẫu qua officecli, không dùng DOCX thô của script.
+4. **Chỉ xuất DOCX khi người dùng yêu cầu** (`--docx`). `--docx` xuất văn bản thuần qua `officecli` (Times New Roman 13pt, căn đều, cách đoạn 6pt, nối `label` nếu có, không dựng lại bảng). Với văn bản hành chính thật, dựng lại theo mẫu qua `officecli`, không dùng DOCX thô của script.
 
 Thời gian chuẩn: một trang scan xong trong **~16 s** (chạy `--fast`) cộng **≤2 phút** cho bước 3. Vượt 3 phút mà chưa xong nghĩa là đang đọc lại vùng đã đọc — dừng, ghi phần chưa xác định, báo người dùng.
 
@@ -37,14 +37,26 @@ Baseline khi không có skill: agent dựng tesseract + Apple Vision, cắt tay 
 ## Cài đặt (một lần)
 
 ```bash
-bash scripts/ocr-setup.sh
+bash ~/.omp/plugins/node_modules/viet-vb/skills/viet-vb/scripts/ocr-setup.sh
 ```
 
-Script tạo `~/.ocr-vi/venv`, cài PaddlePaddle 3.3.0 CPU, paddleocr, vietocr, torch và tải trọng số về `~/.ocr-vi/`. Chạy lại nhiều lần an toàn.
+Nếu cài thủ công tại `~/.omp/agent/skills/viet-vb`, chạy `bash ~/.omp/agent/skills/viet-vb/scripts/ocr-setup.sh` (hoặc `bash scripts/ocr-setup.sh` từ thư mục skill). Script tạo `~/.ocr-vi/venv` (ghi đè bằng `VENV=...`), cài `"setuptools<81"`, `paddlepaddle==3.3.0` CPU, `paddleocr`, `vietocr`, `torch`, `torchvision`, tải trọng số về `~/.ocr-vi/`, kiểm tra import và chạy `--selftest`. Chạy lại nhiều lần an toàn.
 
-Cần Python 3.9–3.13 (PaddlePaddle chưa hỗ trợ 3.14/3.15) và `pdftoppm` (poppler).
+Yêu cầu hệ thống:
+- `python3.11`: executable mặc định `PY=${PY:-python3.11}` trong `ocr-setup.sh` (có thể truyền `PY=python3.12` nếu dùng Python 3.9–3.13 tương thích PaddlePaddle 3.3.0; PaddlePaddle chưa hỗ trợ 3.14/3.15).
+- `poppler`: gồm `pdftoppm` (dựng ảnh PNG từ PDF trong `ocr_vi.py` và bước crop 400 dpi) và `pdftotext` (kiểm tra lớp text ở bước 1).
 
-Trọng số VietOCR tải về `~/.ocr-vi/`. `vocr.vn` có chứng chỉ SSL hết hạn nên script tự tắt verify; `setuptools<81` bắt buộc vì `gdown` còn import `pkg_resources`.
+Lưu ý bảo mật và phụ thuộc: trọng số VietOCR (`vgg_seq2seq.pth`, `base.yml`, `vgg-seq2seq.yml`) tải về `~/.ocr-vi/`. `vocr.vn` có chứng chỉ SSL hết hạn nên `ocr-setup.sh` (cũng như `download_once()` trong `ocr_vi.py` nếu tệp chưa có) tắt xác minh SSL khi tải; `setuptools<81` bắt buộc vì `gdown` còn import `pkg_resources`. Detector `PP-OCRv6_*_det` được PaddleOCR tải về `~/.paddlex/` ở lần chạy OCR đầu tiên.
+
+## Kiểm tra nhanh & ví dụ chạy
+
+```bash
+# Kiểm tra logic ghép hàng (không nạp model ML)
+~/.ocr-vi/venv/bin/python ~/.omp/plugins/node_modules/viet-vb/skills/viet-vb/scripts/ocr_vi.py --selftest
+
+# Ví dụ OCR (--fast: 200 dpi + small det; bỏ --fast: 300 dpi + medium det; hỗ trợ --dpi N, --out, --docx, --help)
+~/.ocr-vi/venv/bin/python ~/.omp/plugins/node_modules/viet-vb/skills/viet-vb/scripts/ocr_vi.py "file.pdf" --fast --out out.json
+```
 
 ## Đầu ra JSON
 
