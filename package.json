@@ -1,6 +1,6 @@
 {
   "name": "viet-vb",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "OMP skill: drafting, template-matching, and tracked review of Vietnamese administrative documents (Decree 30 DOCX)",
   "type": "module",
   "keywords": ["pi-package"],
