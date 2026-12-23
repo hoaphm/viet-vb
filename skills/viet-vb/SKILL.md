@@ -7,7 +7,7 @@ description: "Use for drafting, template-matching, or tracked review of Vietname
 
 ## Cổng 0 — Công cụ
 Trước khi thao tác DOCX: `python3 -V` và `command -v officecli`. Thiếu thì dừng, báo cách cài.
-**Đọc tài liệu:** luôn thử `markitdown` trước khi đọc tệp. Gọi MCP `convert_to_markdown` với `file://<đường dẫn tuyệt đối>`; chưa có MCP thì CLI `markitdown <tệp>`. Markitdown hỗ trợ DOCX, XLSX, PPTX, PDF có lớp text, HTML, CSV, JSON, XML, EPUB, ảnh (kèm chú thích ảnh), audio (kèm chuyển giọng nói), ZIP — hỗ trợ định dạng nào thì dùng nó cho định dạng đó, kể cả DOCX đọc nội dung (dựng/sửa DOCX vẫn qua officecli). Lỗi hoặc không ra chữ: với DOCX chuyển officecli, PDF có lớp text dùng `read`; PDF scan/ảnh chuyển `scripts/ocr_vi.py`.
+**Đọc tài liệu:** luôn thử `markitdown` trước khi đọc tệp: CLI `markitdown <tệp>` (đã cài `markitdown[all]`). Markitdown hỗ trợ DOCX, XLSX, PPTX, PDF có lớp text, HTML, CSV, JSON, XML, EPUB, ảnh (kèm chú thích ảnh), audio (kèm chuyển giọng nói), ZIP — hỗ trợ định dạng nào thì dùng nó cho định dạng đó, kể cả DOCX đọc nội dung (dựng/sửa DOCX vẫn qua officecli). Lỗi hoặc không ra chữ: với DOCX chuyển officecli, PDF có lớp text dùng `read`; PDF scan/ảnh chuyển `scripts/ocr_vi.py`.
 Nguồn là PDF scan hoặc ảnh: cần thêm `~/.ocr-vi/venv/bin/python` và `scripts/ocr_vi.py`; thiếu thì báo `bash scripts/ocr-setup.sh` để người dùng chạy, không tự cài.
 `soffice` chỉ cần khi render; không render được thì ghi rõ chưa kiểm phân trang/khối ký.
 

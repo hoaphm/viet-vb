@@ -4,7 +4,7 @@ Xử lý PDF scan/ảnh khi soạn văn bản. **Ưu tiên tốc độ**, chấp
 
 ## Quy trình
 
-1. **Kiểm lớp text trước.** Thử `markitdown` (MCP `convert_to_markdown` với `file://<đường dẫn>` hoặc CLI `markitdown "file.pdf"`) — ra chữ thì dùng luôn, không cần OCR. Không ra chữ thì `pdftotext -f 1 -l 2 "file.pdf" -` để xác nhận; có chữ thì dùng `read`.
+1. **Kiểm lớp text trước.** Thử CLI `markitdown "file.pdf"` — ra chữ thì dùng luôn, không cần OCR. Không ra chữ thì `pdftotext -f 1 -l 2 "file.pdf" -` để xác nhận; có chữ thì dùng `read`.
 2. **Chạy OCR:**
    ```bash
    ~/.ocr-vi/venv/bin/python ~/.omp/plugins/node_modules/viet-vb/skills/viet-vb/scripts/ocr_vi.py "file.pdf" --fast --out out.json
