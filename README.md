@@ -18,6 +18,7 @@ Nếu cài đặt thủ công, sao chép thư mục `skills/viet-vb` vào `~/.om
 
 - `python3`
 - `officecli` CLI
+- `markitdown` / MCP `markitdown-mcp` (ưu tiên cho DOCX, XLSX, PPTX, PDF có lớp text, HTML, CSV, JSON, XML, EPUB, ảnh, audio, ZIP). Cài: `uv tool install markitdown` và `uv tool install markitdown-mcp`
 - Tùy chọn cho render / OCR PDF scan và ảnh:
   - `soffice` (LibreOffice) để render kiểm tra phân trang
   - `python3.11` (executable mặc định `PY=python3.11` của `ocr-setup.sh`; có thể ghi đè bằng `PY=...`, cần phiên bản được PaddlePaddle 3.3.0 hỗ trợ, hiện chưa hỗ trợ 3.14/3.15)
